@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concentrese Sabana Responsive</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #00b4db, #0083b0);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    color: #fff;
+  }
+
+  h1 {
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 6px #000;
+    text-align: center;
+  }
+
+  .tablero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 800px;
+    perspective: 800px;
+  }
+
+  .caja {
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s ease;
+    cursor: pointer;
+    height: 90px;
+  }
+
+  .cara {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: clamp(14px, 2vw, 18px);
+  }
+
+  .frente {
+    background-color: #f1c40f;
+    color: #333;
+  }
+
+  .atras {
+    background-color: #2ecc71;
+    color: #fff;
+    transform: rotateY(180deg);
+  }
+
+  .girada {
+    transform: rotateY(180deg);
+  }
+
+  .oculta {
+    opacity: 0;
+    transform: scale(0);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  @keyframes acierto {
+    0% { transform: scale(1); background-color: #2ecc71; }
+    50% { transform: scale(1.2); background-color: #27ae60; }
+    100% { transform: scale(1); background-color: #2ecc71; }
+  }
+
+  @keyframes error {
+    0% { transform: scale(1); background-color: #e74c3c; }
+    50% { transform: scale(1.2); background-color: #c0392b; }
+    100% { transform: scale(1); background-color: #e74c3c; }
+  }
+</style>
+</head>
+<body>
+<h1>Concentrese Sabana Responsive 💼</h1>
+<div class="tablero" id="tablero"></div>
+
+<audio id="sonidoAcierto" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+<audio id="sonidoError" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+
+<script>
+  const palabras = [
+    "RECLUTAR", "SELECCIONAR", "CONTRATAR", "INDUCCION", "TALENTO",
+    "ENTREVISTA", "SENA", "APRENDIZ", "INSTRU", "CONVOCAR",
+    "TECNICO", "AFILIAR", "VALIDACION", "EXAMEN", "INGRESO"
+  ];
+  const pares = [...palabras, ...palabras].sort(() => Math.random() - 0.5);
+  const tablero = document.getElementById("tablero");
+  const sonidoAcierto = document.getElementById("sonidoAcierto");
+  const sonidoError = document.getElementById("sonidoError");
+  let seleccionadas = [];
+  let bloqueadas = false;
+
+  pares.forEach((palabra, i) => {
+    const caja = document.createElement("div");
+    caja.classList.add("caja");
+    caja.innerHTML = `
+      <div class="cara frente">${i + 1}</div>
+      <div class="cara atras">${palabra}</div>
+    `;
+    tablero.appendChild(caja);
+
+    caja.addEventListener("click", () => {
+      if (bloqueadas || caja.classList.contains("girada") || caja.classList.contains("oculta")) return;
+      caja.classList.add("girada");
+      seleccionadas.push(caja);
+
+      if (seleccionadas.length === 2) {
+        bloqueadas = true;
+        const [c1, c2] = seleccionadas;
+        const p1 = c1.querySelector(".atras").textContent;
+        const p2 = c2.querySelector(".atras").textContent;
+
+        if (p1 === p2) {
+          sonidoAcierto.play();
+          c1.style.animation = "acierto 0.6s";
+          c2.style.animation = "acierto 0.6s";
+          setTimeout(() => {
+            c1.classList.add("oculta");
+            c2.classList.add("oculta");
+            seleccionadas = [];
+            bloqueadas = false;
+            if (document.querySelectorAll(".caja:not(.oculta)").length === 0) {
+              alert("🎉 ¡Excelente! Has completado todas las parejas.");
+            }
+          }, 800);
+        } else {
+          sonidoError.play();
+          c1.style.animation = "error 0.6s";
+          c2.style.animation = "error 0.6s";
+          setTimeout(() => {
+            c1.classList.remove("girada");
+            c2.classList.remove("girada");
+            seleccionadas = [];
+            bloqueadas = false;
+          }, 1000);
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>
